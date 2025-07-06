@@ -46,6 +46,14 @@
     justify-content:center;
   }
 
+  p#rightnow{
+    margin-bottom:2em;
+  }
+  p#dst-info{
+    font-size:1.5rem;
+    color:#666;
+  }
+
   /* blinking colon */
   #blink-colon{
     animation:blink 1s steps(1) infinite;
@@ -57,8 +65,9 @@
   <header><h1><span style="font-size:2.5rem">Is it</span> AEST or AEDT<span style="font-size:2.5rem"> right now?</span></h1></header>
 
   <main>
-    <p><span>It’s </span><span id="mode" class="big"></span><span> right now</span></p>
+    <p id="rightnow"><span>It’s </span><span id="mode" class="big"></span><span> right now</span></p>
     <p id="time"></p>
+    <p id="dst-info"></p>
   </main>
 
   <script>
@@ -68,6 +77,13 @@
       const timeElem=document.getElementById('time');
 
       function updateTime(){
+        function getFirstSunday(month, year) {
+          const d = new Date(year, month, 1);
+          const day = d.getDay();
+          const offset = (7 - day) % 7;
+          d.setDate(1 + offset);
+          return d;
+        }
         const now=new Date();
 
         /* AEST / AEDT */
@@ -84,6 +100,36 @@
         const minute = parts.find(p=>p.type==='minute').value;
 
         timeElem.innerHTML = `The current time in Sydney and Melbourne is ${hour}<span id="blink-colon">:</span>${minute} ${tzAbbr}`;
+
+        const dstElem = document.getElementById('dst-info');
+        const year = now.getFullYear();
+        const dstStart = getFirstSunday(9, year); // October
+        dstStart.setHours(2,0,0,0);
+        const dstEnd = getFirstSunday(3, year); // April
+        dstEnd.setHours(3,0,0,0);
+
+        let nextTransition, message;
+        if(now < dstEnd){
+          nextTransition = dstEnd;
+          message = 'end';
+        } else if(now < dstStart){
+          nextTransition = dstStart;
+          message = 'start';
+        } else {
+          // After April but before October, next is start in October
+          nextTransition = dstStart;
+          message = 'start';
+        }
+
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const dateStr = new Intl.DateTimeFormat('en-AU', options).format(nextTransition);
+        const timeStr = nextTransition.toLocaleTimeString('en-AU', {hour:'2-digit', minute:'2-digit'});
+
+        if(message==='start'){
+          dstElem.textContent = `Daylight Savings will start on ${dateStr}, at ${timeStr}`;
+        } else {
+          dstElem.textContent = `Daylight Savings will end on ${dateStr}, at ${timeStr}`;
+        }
       }
 
       updateTime();
