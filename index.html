@@ -7,29 +7,68 @@
   html,body{
     height:100%;
     margin:0;
-    display:flex;
-    justify-content:center;
-    align-items:center;
     overflow:hidden;
     font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-    font-size:2rem;
+    text-align:center;
   }
-  .big{
+
+  /* fixed header at top */
+  header{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    margin:0;
+    padding:1em 0 0 0;
+    background:transparent;
+  }
+  h1{
     font-size:4rem;
-    margin:0 .25em;
+    margin-top: 1;
+    font-weight: normal;
+  }
+
+  /* main slightly above full vertical center */
+  main{
+    position:absolute;
+    left:50%;
+    top:45%; /* a bit above true center */
+    transform:translate(-50%,-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .big{font-size:8rem;margin:0 .25em}
+  p{
+    margin:.25em 0;
+    font-size:2rem;
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
   }
 </style>
 </head>
 <body>
-  <span>It’s </span><span id="mode" class="big"></span><span> right now</span>
+  <header><h1>Is it AEST or AEDT?</h1></header>
+
+  <main>
+    <p><span>It’s </span><span id="mode" class="big"></span><span> right now</span></p>
+    <p id="time"></p>
+  </main>
 
   <script>
     (function(){
-      const tzName = new Intl.DateTimeFormat('en-AU',{
-        timeZone:'Australia/Sydney',
-        timeZoneName:'short'
-      }).format(new Date()).split(' ').pop();   // e.g. "AEST" or "AEDT"
-      document.getElementById('mode').textContent = tzName.includes('AEDT') ? 'AEDT' : 'AEST';
+      const tz='Australia/Sydney';
+      const d=new Date();
+      const tzAbbr=new Intl.DateTimeFormat('en-AU',{timeZone:tz,timeZoneName:'short'})
+                    .format(d).split(' ').pop();
+      document.getElementById('mode').textContent = tzAbbr.includes('AEDT') ? 'AEDT' : 'AEST';
+      const timeStr=new Intl.DateTimeFormat('en-AU',{
+        timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false
+      }).format(d);
+      document.getElementById('time').textContent =
+        `The current time in Sydney and Melbourne is ${timeStr} ${tzAbbr}`;
     })();
   </script>
 </body>
