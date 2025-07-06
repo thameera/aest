@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is it AEST or AEDT?</title>
+<style>
+  html,body{
+    height:100%;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    font-size:2rem;
+  }
+  .big{
+    font-size:4rem;
+    margin:0 .25em;
+  }
+</style>
+</head>
+<body>
+  <span>It’s </span><span id="mode" class="big"></span><span> right now</span>
+
+  <script>
+    (function(){
+      const tzName = new Intl.DateTimeFormat('en-AU',{
+        timeZone:'Australia/Sydney',
+        timeZoneName:'short'
+      }).format(new Date()).split(' ').pop();   // e.g. "AEST" or "AEDT"
+      document.getElementById('mode').textContent = tzName.includes('AEDT') ? 'AEDT' : 'AEST';
+    })();
+  </script>
+</body>
+</html>
