@@ -1,3 +1,5 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AEST or AEDT?</title>
 <style>
   :root{
@@ -28,7 +30,7 @@
   }
 
   *,*::before,*::after{box-sizing:border-box;}
-  html,body{height:100%;}
+  html,body{height:100%; overflow-x:hidden;}
   html{background:var(--paper);}
   body{
     margin:0; min-height:100dvh; background:var(--paper); color:var(--ink);
@@ -130,6 +132,23 @@
   .why p + p{ margin-top:.4rem; }
 
   .fallback-note{ margin:0; font-size:.74rem; color:var(--ink-faint); }
+
+  /* ---------- mobile: room to breathe, scrolling is fine ---------- */
+  @media (max-width:640px){
+    body{ display:block; }
+    .screen{ margin:0; min-height:100dvh; padding:3rem 1.5rem 3.5rem; gap:clamp(1.5rem,6vw,2.25rem); }
+    .question{ font-size:11px; }
+    .hero{ gap:.65rem; }
+    .hero-icon{ width:26px; height:26px; }
+    .hero-abbr{ font-size:clamp(3.4rem,20vw,4.75rem); }
+    .hero-sub{ font-size:1.05rem; max-width:28ch; }
+    .details{ gap:1.5rem; }
+    .tl-value{ font-size:.95rem; }
+    .countdown{ font-size:.9rem; }
+    .meta-line{ font-size:.82rem; }
+    .why{ font-size:.9rem; }
+    .why summary{ font-size:10.5px; padding:.2rem 0; }
+  }
 </style>
 
 <main class="screen" id="screen">
@@ -330,7 +349,7 @@
         $("nowDot").style.left = pct.toFixed(3) + "%";
         var tip = pct.toFixed(0) + "% through · " + fmtDate(now, s.off) + " " + fmtClock(now, s.off);
         $("tip").textContent = tip;
-        $("tip").style.left = pct.toFixed(3) + "%";
+        $("tip").style.left = Math.min(94, Math.max(6, pct)).toFixed(3) + "%";
         $("track").setAttribute("aria-label", tip);
       }
     }
