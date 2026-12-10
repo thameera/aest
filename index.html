@@ -66,6 +66,8 @@
   }
   .hero-sub{ margin:0; font-size:clamp(.85rem,2vh,1.05rem); color:var(--ink-soft); max-width:32ch; }
   .hero-sub b{ color:var(--ink); font-weight:600; }
+  .hero-time{ margin:0; font-size:clamp(.8rem,1.8vh,.95rem); color:var(--ink-faint); }
+  .hero-time time{ font-family:var(--mono); color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
 
   .question{
     margin:0; text-align:center; font-size:10.5px; font-weight:600; letter-spacing:.13em;
@@ -73,11 +75,12 @@
   }
 
   @media (prefers-reduced-motion:no-preference){
-    .question,.hero-icon,.hero-abbr,.hero-sub,.divider,.details{ opacity:0; transform:translateY(8px); }
+    .question,.hero-icon,.hero-abbr,.hero-sub,.hero-time,.divider,.details{ opacity:0; transform:translateY(8px); }
     body.ready .question{ opacity:1; transform:none; transition:opacity .4s ease, transform .4s ease; }
     body.ready .hero-icon{ opacity:1; transform:none; transition:opacity .45s ease .04s, transform .45s ease .04s; }
     body.ready .hero-abbr{ opacity:1; transform:none; transition:opacity .5s ease .1s, transform .5s ease .1s; }
     body.ready .hero-sub{ opacity:1; transform:none; transition:opacity .5s ease .18s, transform .5s ease .18s; }
+    body.ready .hero-time{ opacity:1; transform:none; transition:opacity .5s ease .21s, transform .5s ease .21s; }
     body.ready .divider{ opacity:1; transform:none; transition:opacity .5s ease .24s, transform .5s ease .24s; }
     body.ready .details{ opacity:1; transform:none; transition:opacity .5s ease .3s, transform .5s ease .3s; }
     body{ background:radial-gradient(ellipse 70% 55% at 50% 34%, var(--wash-b,transparent), var(--wash-b,transparent) 70%), var(--paper); }
@@ -142,6 +145,7 @@
     .hero-icon{ width:26px; height:26px; }
     .hero-abbr{ font-size:clamp(3.4rem,20vw,4.75rem); }
     .hero-sub{ font-size:1.05rem; max-width:28ch; }
+    .hero-time{ font-size:.95rem; }
     .details{ gap:1.5rem; }
     .tl-value{ font-size:.95rem; }
     .countdown{ font-size:.9rem; }
@@ -158,6 +162,7 @@
     <span class="hero-icon" id="heroIcon" aria-hidden="true"></span>
     <h1 class="hero-abbr" id="abbr">AEST</h1>
     <p class="hero-sub" id="heroSub">—</p>
+    <p class="hero-time">Sydney time: <time id="sydTime">—</time></p>
   </div>
 
   <div class="divider" aria-hidden="true"></div>
@@ -337,6 +342,9 @@
     var now = Date.now();
     if (!state || (state.end !== null && now >= state.end)) rebuild(now);
     var s = state;
+    var w = wall(now, s.off), hh = w.getUTCHours(), h12 = hh % 12 || 12;
+    var clk = h12 + ":" + pad(w.getUTCMinutes()) + " " + (hh < 12 ? "am" : "pm");
+    if ($("sydTime").textContent !== clk) $("sydTime").textContent = clk;
 
     if (s.end !== null){
       var forward = s.endOff > s.off, nextAbbr = forward ? "AEDT" : "AEST";
